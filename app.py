@@ -1,7 +1,7 @@
 import pickle
 import numpy as np
 from fastapi import FastAPI
-from pydantic import BaseModel,field
+from pydantic import BaseModel, Field
 app=FastAPI(title="Iris Prediction API")
 
 #Load trained model
@@ -13,7 +13,7 @@ class IrisInput(BaseModel):
   sepal_length:float=Field(gt=0)
   sepal_width:float=Field(gt=0)
   petal_length:float=Field(gt=0)
-  petal_length:float=Field(gt=0)
+  petal_width:float=Field(gt=0)
 
 flower_names=["setosa","Versicolor","Virginica"]
 
@@ -21,7 +21,7 @@ flower_names=["setosa","Versicolor","Virginica"]
 @app.post("/Predict")
 def predict_flower(data:IrisInput):
 
-  input_data=np.aray([[
+  input_data=np.array([[
     data.sepal_length,
     data.sepal_width,
     data.petal_length,
@@ -30,11 +30,11 @@ def predict_flower(data:IrisInput):
   prediction=model.predict(input_data)[0]
   probabilities=model.predict_proba(input_data)[0]
 
-return{
-  "prediction":flower_names[int(prediction)],
-  "class_number":int(prediction),
-  "confidence":round(float(max(probilities)),4)
-}
+  return{
+    "prediction":flower_names[int(prediction)],
+    "class_number":int(prediction),
+    "confidence":round(float(max(probabilities)),4)
+  }
 @app.get("/")
 def home():
   return{"message":"Iris API is Running"}
